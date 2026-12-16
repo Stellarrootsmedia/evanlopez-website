@@ -492,3 +492,33 @@ a.ts:hover { text-decoration: underline; }
 .transcript summary { cursor: pointer; padding: 1rem 1.3rem; font-family: var(--mono); font-size: .76rem; letter-spacing: .1em; text-transform: uppercase; color: var(--teal); }
 .transcript-body { padding: 0 1.3rem 1.2rem; max-height: 70vh; overflow-y: auto; color: var(--muted); font-size: .95rem; }
 .transcript-body p { margin-bottom: .7rem; } .transcript-body b { color: var(--cream); font-weight: 600; }
+
+/* links page (Instagram bio link; replaces Beacons) */
+.links { padding: 2.2rem 0 3rem; min-height: 100vh; }
+.links-wrap { width: min(100% - 32px, 460px); margin-inline: auto; display: grid; gap: 1.1rem; }
+.links-me { display: grid; justify-items: center; gap: .15rem; text-decoration: none; color: var(--cream); text-align: center; }
+.links-av { width: 96px; height: 96px; border-radius: 50%; object-fit: cover; object-position: 50% 18%; border: 2px solid var(--accent); margin-bottom: .5rem; }
+.links-me b { font-family: var(--display); font-size: 1.5rem; text-transform: uppercase; letter-spacing: .02em; line-height: 1.1; }
+.links-me small { font-family: var(--mono); font-size: .64rem; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.links-card { background: var(--surface); border: 1px solid var(--line-2); border-radius: var(--radius-lg); padding: 1.3rem 1.2rem 1.1rem; text-align: center; }
+.links-card .eyebrow { justify-content: center; margin-bottom: .5rem; color: var(--accent); }
+.links-card h1 { font-size: 1.55rem; line-height: 1.12; margin-bottom: 1rem; }
+.signup.signup-2 { grid-template-columns: 1fr; }
+.signup.signup-2 .btn { width: 100%; white-space: normal; }
+.signup.signup-2 .form-note { text-align: center; }
+.links-list { display: grid; gap: .6rem; }
+.lk { display: flex; align-items: center; gap: .9rem; min-height: 62px; padding: .75rem 1.1rem; border: 1px solid var(--line-2); border-radius: var(--radius-lg); color: var(--cream); text-decoration: none; background: rgba(242,233,220,.03); transition: border-color .2s, transform .2s; }
+.lk:hover { border-color: var(--accent); transform: translateY(-1px); }
+.lk svg { flex: none; color: var(--teal); }
+.lk span { display: grid; min-width: 0; }
+.lk b { font-family: var(--display); font-weight: 600; font-size: 1.02rem; line-height: 1.2; }
+.lk small { font-size: .8rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.links-soc { justify-content: center; margin-top: .4rem; }
+
+/* fan sign-up: city first, then email (Dec 2026) */
+.signup .captcha-slot { grid-column: 1 / -1; }
+.signup .captcha-slot:empty { display: none; }
+.signup.signup-2.signup-big { grid-template-columns: 1fr 1fr; max-width: 640px; margin-inline: auto; }
+.signup.signup-2.signup-big .btn, .signup.signup-2.signup-big .form-note { grid-column: 1 / -1; }
+@media (max-width: 560px) { .signup.signup-2.signup-big { grid-template-columns: 1fr; } }
+.dates-head { font-size: var(--step-1); margin: 0 0 1rem; }

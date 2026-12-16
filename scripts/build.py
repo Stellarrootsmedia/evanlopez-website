@@ -9,7 +9,7 @@ from zoneinfo import ZoneInfo
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TZ = ZoneInfo("America/Chicago")
-V = "19"  # cache-bust: bump when css/js change
+V = "21"  # cache-bust: bump when css/js change
 
 
 def load(name):
@@ -128,18 +128,7 @@ def signup_form(fid, big=False):
         return (f'<a class="btn btn-primary{" btn-lg" if big else ""}" href="{su["signup_url"]}" target="_blank" rel="noopener">'
                 f'Get show alerts {icon("arrow", 18)}</a>')
     if su.get("brevo_form"):  # Brevo sign-up form: field names are Brevo's attribute names
-        return f'''<form class="signup" id="{fid}" data-endpoint="{su["brevo_form"]}?isAjax=1" data-ok="Almost there. Check your email and click the link to confirm.">
-          <input type="text" name="email_address_check" value="" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
-          <input type="hidden" name="locale" value="en">
-          <label class="sr" for="{fid}-email">Email</label>
-          <input id="{fid}-email" type="email" name="EMAIL" placeholder="Email" autocomplete="email" required>
-          <label class="sr" for="{fid}-name">First name</label>
-          <input id="{fid}-name" type="text" name="FIRSTNAME" placeholder="First name" autocomplete="given-name" maxlength="200">
-          <label class="sr" for="{fid}-city">City</label>
-          <input id="{fid}-city" type="text" name="CITY" placeholder="Your city" autocomplete="address-level2" maxlength="200" required>
-          <button class="btn btn-primary" type="submit">Get alerts</button>
-          <p class="form-note" role="status">Tickets, merch drops and new episodes. Unsubscribe anytime.</p>
-        </form>'''
+        return fan_form(fid, "signup signup-2" + (" signup-big" if big else ""))
     return f'''<form class="signup" id="{fid}" data-endpoint="https://formsubmit.co/ajax/{S["email"]}">
           <input type="hidden" name="_subject" value="New fan sign-up (evanlopez.com)">
           <input type="hidden" name="_template" value="table">
@@ -214,7 +203,7 @@ def gtag():
 '''
 
 
-def page(path, title, desc, body, ld=(), noindex=False, og_type="website", preload="", og_image=None):
+def page(path, title, desc, body, ld=(), noindex=False, og_type="website", preload="", og_image=None, bare=False):
     url = BASE + path
     if og_image:
         og = f'<meta property="og:image" content="{e(og_image)}">'
@@ -252,11 +241,11 @@ def page(path, title, desc, body, ld=(), noindex=False, og_type="website", prelo
 </head>
 <body id="top">
   <div class="starlayer" aria-hidden="true"></div>
-  {header()}
+  {"" if bare else header()}
   <main id="main">
 {body}
   </main>
-  {footer()}
+  {"" if bare else footer()}
   <script src="/js/main.js?v={V}" defer></script>
 </body>
 </html>
@@ -330,12 +319,12 @@ def home():
     # shows
     tour = "".join(show_row(d, x) for d, x in offs[:12])
     if tour:
-        tour = f'<ul class="dates">{tour}</ul>'
+        tour = f'<h3 class="dates-head">Upcoming headlining shows</h3><ul class="dates">{tour}</ul>'
     else:
         tour = '''<div class="empty-tour">
             <p class="eyebrow">Tour dates</p>
             <h3>New cities incoming</h3>
-            <p>Tell me where you are and I'll text you before tickets go public near you. Where the list is biggest is where I go first.</p>
+            <p>Tell me where you are and I'll email you before tickets go public near you. Where the list is biggest is where I go first.</p>
             <a class="btn btn-primary" href="#alerts">Get alerts for my city</a></div>'''
     days = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
     weekly_html = "".join(f'''<div class="weekly">
@@ -611,7 +600,7 @@ def podcast_page():
       </div>
     </section>
     <section class="section alerts" id="alerts">
-      <div class="wrap narrow center"><p class="eyebrow">Never miss one</p><h2>Get new episodes, shows and drops</h2>{signup_form("signup-pod")}</div></section>
+      <div class="wrap narrow center"><p class="eyebrow">Never miss one</p><h2>Get new episodes, shows and drops</h2>{signup_form("signup-pod", big=True)}</div></section>
 '''
     ld = [person_ld(), {"@context": "https://schema.org", "@type": "ItemList", "itemListElement": [
         {"@type": "ListItem", "position": i + 1, "item": {"@type": "PodcastEpisode", "name": ep["title"], "datePublished": ep["date"],
@@ -650,6 +639,72 @@ def join_page():
     </div></section>'''
     return page("join/", "Join Evan Lopez's email list", "Get an email when Evan Lopez has a show in your city, plus new podcast episodes and what he's working on.",
                 body, ld=[crumbs([("Join the list", "join/")])])
+
+
+# ---------------------------------------------------------------- links (replaces Beacons as the Instagram bio link)
+def captcha_attrs():
+    """Bot check settings from site.json signup.captcha (Brevo form CAPTCHA: Turnstile or reCAPTCHA)."""
+    c = S["signup"].get("captcha") or {}
+    if not c.get("sitekey"):
+        return ""
+    return f' data-captcha="{e(c.get("provider", "turnstile"))}" data-sitekey="{e(c["sitekey"])}" data-captcha-field="{e(c.get("field", "cf-turnstile-response"))}"'
+
+
+def fan_form(fid, cls="signup signup-2"):
+    """The one fan sign-up: city first, then email. Posts to the Brevo form (single opt-in) with a
+    honeypot, a too-fast check and Brevo's bot check (captcha) when signup.captcha is set."""
+    su = S["signup"]
+    return f'''<form class="{cls}" id="{fid}" data-endpoint="{su["brevo_form"]}?isAjax=1"{captcha_attrs()} data-ok="You're on the list. I'll email you when I'm in {{city}}.">
+          <input type="text" name="email_address_check" value="" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+          <input type="hidden" name="locale" value="en">
+          <label class="sr" for="{fid}-city">Your city</label>
+          <input id="{fid}-city" type="text" name="CITY" placeholder="What city are you in?" autocomplete="address-level2" maxlength="120" required>
+          <label class="sr" for="{fid}-email">Email</label>
+          <input id="{fid}-email" type="email" name="EMAIL" placeholder="Your email" autocomplete="email" required>
+          <div class="captcha-slot"></div>
+          <button class="btn btn-primary" type="submit">Tell me when you're near me</button>
+          <p class="form-note" role="status">Only shows near you, new episodes and the odd big news. Unsubscribe anytime.</p>
+        </form>'''
+
+
+def links_form(fid):
+    su = S["signup"]
+    if not su.get("brevo_form"):
+        return signup_form(fid, big=True)
+    return fan_form(fid)
+
+
+def links_page():
+    pod, new_tab = S["podcast"], ' target="_blank" rel="noopener"'
+    eps = POD.get("episodes") or []
+    rows = []
+    for w in SHOWS["weekly"]:
+        day = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"][w["weekday"]]
+        rows.append(("ticket", f'In Austin? {w["name"]}', f'Every {day} at {ftime(weekly_dates(w, 1)[0])} · {w["venue"]}', w["tickets"], True))
+    for d, x in one_offs()[:3]:
+        rows.append(("ticket", f'{x["city"]}: {x["venue"]}', d.strftime("%a %b %-d"), x["tickets"], True))
+    rows.append(("mic", pod["name"], "The podcast. New episode every week", "/podcast/", False))
+    if eps:
+        rows.append(("play", "Latest episode", untag(eps[0]["title"]), eps[0].get("url") or "/podcast/", bool(eps[0].get("url"))))
+    rows.append(("play", "Full videos on YouTube", "Sketches, stand-up and the podcast", pod["youtube"], True))
+    if MERCH.get("store_url"):
+        rows.append(("arrow", "Merch", "Birdyverse shirts and more", MERCH["store_url"], True))
+    rows.append(("arrow", "Book Evan", "Clubs, festivals, private events, brands", "/press/", False))
+    btns = "".join(f'''<a class="lk" href="{e(h)}"{new_tab if ext else ""}>{icon(i, 20)}<span><b>{e(t)}</b><small>{e(sub)}</small></span></a>'''
+                   for i, t, sub, h, ext in rows)
+    body = f'''
+    <section class="links"><div class="links-wrap">
+      <a class="links-me" href="/">{photo("about", "Evan Lopez", "96px", "links-av", True)}<b>Evan Lopez</b><small>Stand-up · the birdyverse · Seven Minutes in Evan</small></a>
+      <div class="links-card">
+        <p class="eyebrow">See me live</p>
+        <h1>Get an email when I'm in your city</h1>
+        {links_form("signup-links")}
+      </div>
+      <nav class="links-list" aria-label="Links">{btns}</nav>
+      {socials_row("socials links-soc")}
+    </div></section>'''
+    return page("links/", "Evan Lopez: shows, podcast and email list", "See Evan Lopez live, get an email when he's in your city, and listen to Seven Minutes in Evan.",
+                body, noindex=True, bare=True)
 
 
 # ---------------------------------------------------------------- austin comedy guide
@@ -692,7 +747,7 @@ def austin_page():
         <li><strong>Check the phone policy.</strong> Some rooms lock phones in pouches so comics can work out new material.</li>
         <li><strong>Go early.</strong> If you want dinner and a show, an early show like Daywalkers (Fridays, 6 PM) leaves the rest of the night open.</li>
       </ul>
-      <div class="cta-box"><h2>Catch me live</h2><p>See where I'm performing next, or get a text when I'm doing a show near you.</p>
+      <div class="cta-box"><h2>Catch me live</h2><p>See where I'm performing next, or get an email when I'm doing a show near you.</p>
         <a class="btn btn-primary" href="/#shows">See my shows</a> <a class="btn btn-ghost" href="/#alerts">Get alerts</a></div>
     </div></section>
     {faq_block(AUSTIN_FAQ, "Austin comedy FAQ")}
@@ -1036,7 +1091,7 @@ def episode_page(w):
         {_writeup_body(w)}
         {f'<nav class="prevnext" aria-label="More episodes">{pn}</nav>' if pn else ""}
         <p class="mt"><a class="text-link" href="/podcast/">All episodes of {e(S["podcast"]["name"])} {icon("arrow",16)}</a></p>
-        <div class="cta-box"><h2>See Evan live</h2><p>Stand-up in Austin most weeks. Get a text when there's a show near you.</p>
+        <div class="cta-box"><h2>See Evan live</h2><p>Stand-up in Austin most weeks. Get an email when there's a show near you.</p>
           <a class="btn btn-primary" href="/#shows">See shows</a> <a class="btn btn-ghost" href="/#alerts">Get alerts</a></div>
       </div>
     </section>
@@ -1167,7 +1222,7 @@ def llms():
 
 def main():
     pages = {"index.html": home(), "podcast/index.html": podcast_page(), "austin-comedy/index.html": austin_page(),
-             "press/index.html": press_page(), "join/index.html": join_page(), "404.html": not_found()}
+             "press/index.html": press_page(), "join/index.html": join_page(), "links/index.html": links_page(), "404.html": not_found()}
     # drop generated write-up pages whose write-up was removed (only folders holding nothing but index.html)
     for base, items in (("watch", WATCH), ("podcast", EP_PAGES)):
         bdir = os.path.join(ROOT, base)
