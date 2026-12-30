@@ -6,7 +6,7 @@
   "ga4_id": "",
   "city": "Austin",
   "region": "TX",
-  "tagline": "Austin stand-up comedian, podcast host, and bird enthusiast.",
+  "tagline": "Austin stand-up comedian and podcast host.",
   "signup": {
     "_readme": "The fan sign-up (home, podcast page, /join/, /links/) asks city then email and posts to the Brevo form in brevo_form, which adds people straight to the Brevo list Evan Lopez Fans (#43), single opt-in (Dec 16 2026). Bot checks: Brevo's honeypot field, a too-fast check in js/main.js, and the Brevo form's CAPTCHA set in captcha (provider turnstile or recaptcha, the sitekey and field name from Brevo's embed code). If brevo_form is empty the form falls back to FormSubmit. signup_url, if set, swaps the form for a button to that URL.",
     "brevo_form": "https://28b54265.sibforms.com/serve/MUIFAIzrFSk27IE58Zl3a43c8uZmrqD77mNvg1ZPmvK-KQCJSkmj2hc_xn7FcQyV7DRnhJoWc1UWY2tPnJGU6E1ONO-52xHGFgySQE_Jl3f0gK3cYkqH3oyzxYiXqRlItanCbYwT9pVV8vMWONzQLqClJh5XK4iAniyalycKUoNV7fyMRI5LRnPo_QnivHN1PIJxtb1fuEyPRcf6",

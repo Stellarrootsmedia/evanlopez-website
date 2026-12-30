@@ -5,11 +5,12 @@ Run from anywhere:  python3 scripts/build.py
 Edit content in data/site.json, data/shows.json, data/merch.json.
 data/podcast.json and data/videos.json are refreshed by scripts/sync.py."""
 import json, os, re, html, datetime as dt
+import theme
 from zoneinfo import ZoneInfo
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TZ = ZoneInfo("America/Chicago")
-V = "21"  # cache-bust: bump when css/js change
+V = "22"  # cache-bust: bump when css/js change
 
 
 def load(name):
@@ -781,6 +782,7 @@ def press_page():
       <h2 class="mt">Credits</h2>
       <ul class="tips">
         <li><strong>OFTV, LMAOF:</strong> featured comedian on the series' most-watched episode</li>
+        <li><strong>Funjelah with Anjelah Johnson-Reyes:</strong> guest on her live podcast, episode 116, <a href="https://www.youtube.com/watch?v=wAS15PCeTeA" target="_blank" rel="noopener">For the Birds with Evan Lopez</a></li>
         <li><strong>Clubs:</strong> {", ".join(e(c) for c in S["clubs"])}</li>
         <li><strong>Podcast:</strong> host of <a href="/podcast/">Seven Minutes in Evan</a> ({POD["count"]} episodes, weekly)</li>
         <li><strong>Producer:</strong> founder of <a href="{S["topflight"]["url"]}" target="_blank" rel="noopener">Top Flight Comedy</a>, Austin</li>
@@ -1241,6 +1243,7 @@ def main():
         pages["watch/index.html"] = watch_index()
         for w in WATCH:
             pages[w["path"] + "index.html"] = watch_page(w)
+    pages = theme.apply(pages)  # the look lives in scripts/theme.py + css/theme.css
     for p, t in pages.items():
         write(p, t)
     for src, to in REDIRECTS.items():
